@@ -92,7 +92,7 @@ def seed_preview() -> None:
                 "training_synthetic",
                 "2026-07-31T12:00:00+00:00",
                 "Load calculation, installation plan, test results, commissioning and handover documentation.",
-                json.dumps(["electrical"]),
+                json.dumps(["electro"]),
                 USER_ID,
                 "Synthetic qualified supervisor",
                 1,

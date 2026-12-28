@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -204,7 +204,7 @@
                 <aside class="assistant-strip" id="assistantPanel" aria-label="Dokumentasjonshjelper"></aside>
                 <form class="planning-form" id="planningForm">
                   <div class="field wide"><label for="workDescription">Forstått arbeidsomfang</label><textarea id="workDescription" name="work_description" placeholder="Beskriv hva du mener skal utføres, grensesnitt og hva som ikke inngår."></textarea></div>
-                  <div class="field"><label for="buildingType">Bygg eller anleggstype</label><select id="buildingType" name="building_type"><option value="">Ikke avklart</option><option value="bolig">Bolig</option><option value="naering">Næringsbygg</option><option value="industri">Industri</option><option value="utendors">Utendørs</option><option value="annet">Annet</option></select></div>
+                  <div class="field"><label for="buildingType">Bygg eller anleggstype</label><select id="buildingType" name="building_type"><option value="">Ikke avklart</option><option value="residential">Bolig</option><option value="commercial">Næringsbygg</option><option value="industrial">Industri</option><option value="outdoor">Utendørs</option><option value="other">Annet</option></select></div>
                   <div class="field"><label for="constructionSite">Bygge- eller anleggsplass</label><select id="constructionSite" name="construction_site"><option value="unknown">Må avklares</option><option value="yes">Ja</option><option value="no">Nei</option></select></div>
                   <div class="field"><label for="energizedProximity">Arbeid på eller nær elektrisk anlegg</label><select id="energizedProximity" name="energized_proximity"><option value="unknown">Må avklares</option><option value="yes">Ja</option><option value="no">Nei</option></select></div>
                   <div class="field"><label for="responsibilityCheck">Ansvar, anleggseier og lokale instrukser</label><textarea id="responsibilityCheck" name="responsibility_check" placeholder="Hvem er eier eller driftsansvarlig, hvilken virksomhet tar oppdraget, hvem er ansvarlig for arbeidet, og hvilke lokale instrukser gjelder?"></textarea></div>
@@ -420,7 +420,7 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-    <script src="/static/i18n.js?v=22" defer></script>
+    <script src="/static/i18n.js?v=23" defer></script>
     <script src="/static/tooltips.js?v=2" defer></script>
     <script src="/static/app.js?v=39" defer></script>
   </body>

@@ -1,5 +1,5 @@
 export type ReceiptPrivateState = {
-  issuerSecret: <REDACTED>
+  issuerSecret: Uint8Array;
 };
 
 export function hexToBytes(value: string, expectedBytes = 32): Uint8Array {

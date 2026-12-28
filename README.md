@@ -6,6 +6,7 @@ FieldSeal turns completed field work into a private, controlled report whose exa
 
 - [48-hour product wireframe and build board](docs/fieldseal-hackathon-wireframe.html)
 - [Implementation map and verified baseline](docs/fieldseal-hackathon-implementation-map.md)
+- [Three-minute walkthrough](docs/fieldseal-three-minute-walkthrough.md)
 - [Midnight receipt pilot](midnight/README.md)
 
 FieldSeal is adapted from the upstream [`Kfagermo/esense`](https://github.com/Kfagermo/esense) project. This fork preserves the original workflow and Midnight preprod pilot while adapting the product identity, terminology, and synthetic demonstration for the US market.
@@ -54,6 +55,10 @@ python3 -m venv .venv
 ```
 
 The smoke workflow covers the provider, worker, reviewer, recipient, package, Midnight receipt, verification, access-revocation, and package-revocation lifecycle.
+
+On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+Planning considerations come from the US source pack in `policy/electro_ekom.v0.1.json`. Those prompts are jurisdiction placeholders for OSHA, the authority having jurisdiction, and adopted electrical or communications requirements. They are not legal conclusions.
 
 ## Local visual QA
 

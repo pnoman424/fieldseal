@@ -93,7 +93,7 @@ def create_showcase() -> tuple[str, bool]:
                     esense.DEMO_PUBLIC_REPORT["property_reference"],
                     "2026-07-15T14:36:00+00:00",
                     "Complete issued report, handover documents and verification receipt.",
-                    json.dumps(["electrical"]),
+                    json.dumps(["electro"]),
                     USER_ID,
                     "Synthetic qualified supervisor",
                     PACKAGE_VERSION,

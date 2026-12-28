@@ -21,9 +21,9 @@ The demo uses one clearly synthetic US residential case: a hardwired 48 A Level 
 
 ### Product and demo
 
-- **US synthetic scenario:** Partial. The public report is English but still contains Norwegian company and electrical/EKOM assumptions.
-- **Five-step journey and roles:** Implemented in the application and documented in the wireframe.
-- **Three-minute walkthrough:** Not yet scripted or timed.
+- **US synthetic scenario:** Public report, US planning source pack, synthetic US demo team, and English-default UI labels are in place. Norwegian source strings remain in the SPA shell and are translated when English is selected or used as the default.
+- **Five-step journey and roles:** Implemented in the application and documented in the wireframe. English role labels now read contractor, field professional, and reviewer / AHJ.
+- **Three-minute walkthrough:** Scripted in `docs/fieldseal-three-minute-walkthrough.md`. Live timing and screenshots remain.
 - **Screenshots/video:** Not yet produced.
 - **Submission copy/credits:** README now includes upstream credit; final submission copy remains.
 
@@ -69,6 +69,14 @@ The demo uses one clearly synthetic US residential case: a hardwired 48 A Level 
 4. Bumped application and translation asset versions, synchronized the service-worker precache, and advanced the cache generation to prevent stale cached branding.
 5. Added smoke coverage for the SPA, PWA manifest, login identity, translated privacy copy, and new asset versions.
 6. Kept `ESENSE_*`, schemas, database paths, browser storage keys, service names, and deployment paths unchanged for compatibility.
+
+### Batch 3 — US planning pack and demo seed
+
+1. Restored application, smoke-test, and Midnight pilot source that a backup sync had replaced with redaction markers, so the existing workflow can run again.
+2. Replaced the Norwegian planning sources with a US planning pack covering OSHA, AHJ / adopted-code checks, residential documentation, electrical work safety, communications qualification, and mixed-scope boundaries. Consideration IDs used by the smoke workflow are unchanged.
+3. Defaulted the authenticated UI language to English, switched English role labels to contractor, field professional, reviewer / AHJ, and responsible person, and accepted both US and legacy Norwegian building-type values.
+4. Replaced the synthetic demo team with fictional US names and `.invalid` emails, and corrected visual-preview / showcase work-family identifiers from `electrical` to `electro` so planning considerations can match.
+5. Added a three-minute walkthrough script that uses only synthetic demonstration data and does not claim a live Midnight transaction.
 
 ## Midnight audit guardrails
 
