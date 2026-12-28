@@ -133,13 +133,13 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30,
 )
 
-RECEIPT_SECRET: <REDACTED>
-DOCUMENT_SECRET: <REDACTED>
+RECEIPT_SECRET = os.environ.get("ESENSE_RECEIPT_SECRET") or os.environ.get("SECRET_KEY") or app.secret_key
+DOCUMENT_SECRET = os.environ.get("ESENSE_DOCUMENT_SECRET") or RECEIPT_SECRET
 DOCUMENT_KEY = hashlib.sha256(b"esense-document-encryption-v1:" + str(DOCUMENT_SECRET).encode("utf-8")).digest()
 MIDNIGHT_ENABLED = os.environ.get("ESENSE_MIDNIGHT_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 MIDNIGHT_NETWORK = os.environ.get("ESENSE_MIDNIGHT_NETWORK", "preprod").strip() or "preprod"
 MIDNIGHT_CONTRACT_ADDRESS = os.environ.get("ESENSE_MIDNIGHT_CONTRACT_ADDRESS", "").strip()
-MIDNIGHT_WORKER_TOKEN: <REDACTED>
+MIDNIGHT_WORKER_TOKEN = os.environ.get("ESENSE_MIDNIGHT_WORKER_TOKEN", "").strip()
 MIDNIGHT_READY = bool(
     MIDNIGHT_ENABLED
     and MIDNIGHT_CONTRACT_ADDRESS
@@ -152,7 +152,7 @@ if google_enabled:
     oauth.register(
         name="google",
         client_id=os.environ["GOOGLE_CLIENT_ID"],
-        client_secret: <REDACTED>
+        client_secret=os.environ["GOOGLE_CLIENT_SECRET"],
         server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
         client_kwargs={"scope": "openid email profile"},
     )
@@ -172,7 +172,7 @@ if microsoft_enabled:
     oauth.register(
         name="microsoft",
         client_id=os.environ["MICROSOFT_CLIENT_ID"],
-        client_secret: <REDACTED>
+        client_secret=os.environ["MICROSOFT_CLIENT_SECRET"],
         server_metadata_url=f"https://login.microsoftonline.com/{microsoft_tenant_id}/v2.0/.well-known/openid-configuration",
         client_kwargs={"scope": "openid profile email"},
     )
@@ -624,7 +624,7 @@ def timestamp_expired(value: str) -> bool:
     return parsed <= datetime.now(UTC)
 
 
-def join_token_hash(token: <REDACTED>
+def join_token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
@@ -1220,6 +1220,22 @@ def evidence_manifest_item(row: sqlite3.Row) -> dict:
     }
 
 
+BUILDING_TYPE_ALIASES = {
+    "bolig": "residential",
+    "naering": "commercial",
+    "industri": "industrial",
+    "utendors": "outdoor",
+    "annet": "other",
+}
+
+
+def normalized_planning_value(field: str, planning: dict) -> str:
+    value = str(planning.get(field, "unknown"))
+    if field == "building_type":
+        return BUILDING_TYPE_ALIASES.get(value, value)
+    return value
+
+
 def source_matches(source: dict, families: list[str], planning: dict) -> bool:
     if not set(source.get("families", [])).intersection(families):
         return False
@@ -1229,7 +1245,8 @@ def source_matches(source: dict, families: list[str], planning: dict) -> bool:
     for field, allowed in conditions.items():
         if field == "mixed_families":
             continue
-        if str(planning.get(field, "unknown")) not in allowed:
+        allowed_values = {BUILDING_TYPE_ALIASES.get(item, item) if field == "building_type" else item for item in allowed}
+        if normalized_planning_value(field, planning) not in allowed_values:
             return False
     return True
 
@@ -1348,14 +1365,14 @@ def http_error(error: HTTPException):
 def login():
     if current_user():
         pending_invite = str(session.get("pending_org_invite", ""))
-        return redirect(url_for("join_organization", token: <REDACTED>
+        return redirect(url_for("join_organization", token=pending_invite) if pending_invite else "/")
     providers = []
     if microsoft_enabled:
         providers.append("<a class='microsoft' href='/auth/microsoft'>Fortsett med Microsoft</a>")
     if google_enabled:
         providers.append("<a class='google' href='/auth/google'>Fortsett med Google</a>")
     provider_links = "".join(providers) or "<p class='unavailable'>Ingen innloggingsleverandør er konfigurert.</p>"
-    return f"""<!doctype html><html lang='no'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='theme-color' content='#f0502f'><title>Logg inn | FieldSeal</title><script src='/static/i18n.js?v=22' defer></script><style>
+    return f"""<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='theme-color' content='#f0502f'><title>Logg inn | FieldSeal</title><script src='/static/i18n.js?v=23' defer></script><style>
     *{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f7f8;color:#24252b;font-family:Inter,system-ui,sans-serif}}main{{width:min(460px,calc(100vw - 28px));background:white;border:1px solid #e5e5e8;padding:40px;border-radius:5px;box-shadow:0 12px 36px #24252b0d}}.language-row{{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin-bottom:28px}}.language-row span{{color:#6d7078;font-size:10px;font-weight:800;text-transform:uppercase}}.language-row select{{min-height:36px;border:1px solid #c9cbd1;border-radius:4px;background:white;padding:0 9px;font-weight:700}}.mark{{display:grid;place-items:center;width:48px;height:48px;border-radius:5px;background:#f0502f;color:white;font-weight:900;font-size:23px}}h1{{margin:22px 0 8px;font-size:34px;letter-spacing:0}}p{{margin:0 0 26px;color:#6d7078;line-height:1.55}}.providers{{display:grid;gap:10px}}a{{display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid transparent;border-radius:4px;color:white;text-decoration:none;font-weight:800}}a.microsoft{{background:#185abd}}a.google{{background:#f0502f}}a:hover{{filter:brightness(.92)}}.unavailable{{padding:14px;border:1px solid #e5e5e8;border-radius:4px;background:#f7f7f8;color:#6d7078}}small{{display:block;margin-top:20px;padding-top:18px;border-top:1px solid #e5e5e8;color:#6d7078;line-height:1.5}}
     </style></head><body><main><label class='language-row'><span>Språk</span><select data-language-select aria-label='Språk'><option value='no'>Norsk</option><option value='en'>English</option></select></label><div class='mark'>F</div><h1>FieldSeal</h1><p>Logg inn for å opprette ditt eget arbeidsområde eller åpne en invitasjon.</p><div class='providers'>{provider_links}</div><small>Oppdrag gir ikke i seg selv kompetanse, autorisasjon eller faglig ansvar. Kilder og vurderinger skal kontrolleres for den konkrete jobben.</small></main></body></html>"""
 
@@ -1371,7 +1388,7 @@ def google_start():
 def google_callback():
     if not google_enabled:
         abort(503)
-    token: <REDACTED>
+    token = oauth.google.authorize_access_token()
     info = token.get("userinfo") or oauth.google.userinfo()
     if not info.get("email_verified"):
         abort(403)
@@ -1384,7 +1401,7 @@ def google_callback():
     if pending_invite:
         session["pending_org_invite"] = pending_invite
     csrf_token()
-    return redirect(url_for("join_organization", token: <REDACTED>
+    return redirect(url_for("join_organization", token=pending_invite) if pending_invite else "/")
 
 
 @app.get("/auth/microsoft")
@@ -1398,7 +1415,7 @@ def microsoft_start():
 def microsoft_callback():
     if not microsoft_enabled:
         abort(503, "Microsoft-pålogging er ikke konfigurert")
-    token: <REDACTED>
+    token = oauth.microsoft.authorize_access_token()
     info = token.get("userinfo") or oauth.microsoft.parse_id_token(token)
     identity = microsoft_identity_from_claims(dict(info or {}))
     if not identity:
@@ -1411,7 +1428,7 @@ def microsoft_callback():
     if pending_invite:
         session["pending_org_invite"] = pending_invite
     csrf_token()
-    return redirect(url_for("join_organization", token: <REDACTED>
+    return redirect(url_for("join_organization", token=pending_invite) if pending_invite else "/")
 
 
 @app.get("/logout")
@@ -1421,8 +1438,8 @@ def logout():
 
 
 @app.route("/join/<token>", methods=["GET", "POST"])
-def join_organization(token: <REDACTED>
-    token: <REDACTED>
+def join_organization(token: str):
+    token = str(token or "").strip()
     if len(token) < 24:
         abort(404)
     with db() as connection:
@@ -1816,7 +1833,7 @@ def create_organization_join_link(organization_id: str):
         duration_days = max(1, min(30, int(payload.get("duration_days", 7))))
     except (TypeError, ValueError):
         abort(400, "Ugyldig varighet")
-    token: <REDACTED>
+    token = secrets.token_urlsafe(32)
     link_id = new_id("jnl")
     timestamp = now_iso()
     expires_at = (datetime.now(UTC) + timedelta(days=duration_days)).isoformat()
@@ -1838,7 +1855,7 @@ def create_organization_join_link(organization_id: str):
             connection, "organization.join_link.created", user["id"], organization_id,
             detail={"join_link_id": link_id, "expires_at": expires_at},
         )
-    join_url = url_for("join_organization", token: <REDACTED>
+    join_url = url_for("join_organization", token=token, _external=True)
     return jsonify(
         {
             "ok": True,

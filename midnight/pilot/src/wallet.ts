@@ -37,7 +37,8 @@ import {
 import * as Rx from 'rxjs';
 import type { Logger } from 'pino';
 
-export type WalletSecret: <REDACTED>
+export type WalletSecret =
+  | { kind: 'seed'; value: string }
   | { kind: 'mnemonic'; value: string };
 
 type SerializedWalletCache = {
@@ -66,7 +67,7 @@ function walletConfiguration(env: EnvironmentConfiguration): DefaultConfiguratio
   };
 }
 
-function resolveWalletSeeds(secret: <REDACTED>
+function resolveWalletSeeds(secret: WalletSecret): WalletSeeds {
   return secret.kind === 'mnemonic'
     ? WalletSeeds.fromMnemonic(secret.value)
     : WalletSeeds.fromMasterSeed(secret.value);
@@ -160,7 +161,7 @@ export class MidnightWalletProvider implements MidnightProvider, WalletProvider 
   static async build(
     logger: Logger,
     env: EnvironmentConfiguration,
-    secret: <REDACTED>
+    secret: WalletSecret,
   ): Promise<MidnightWalletProvider> {
     const derivedSeeds = resolveWalletSeeds(secret);
     const unshieldedKeystore = createKeystore(derivedSeeds.unshielded, env.walletNetworkId);

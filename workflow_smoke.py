@@ -29,8 +29,8 @@ def main() -> None:
         assert "Ingen innloggingsleverandør er konfigurert" not in login_text
         assert "data-language-select" in login_text
         assert "<h1>FieldSeal</h1>" in login_text
-        assert "/static/i18n.js?v=22" in login_text
-        i18n_asset = esense.app.test_client().get("/static/i18n.js?v=22")
+        assert "/static/i18n.js?v=23" in login_text
+        i18n_asset = esense.app.test_client().get("/static/i18n.js?v=23")
         assert i18n_asset.status_code == 200
         i18n_text = i18n_asset.get_data(as_text=True)
         assert '"Oppdrag og dokumentasjon": "Assignments and documentation"' in i18n_text
@@ -38,6 +38,12 @@ def main() -> None:
         assert '"Innstillinger": "Settings"' in i18n_text
         assert '"Stilling eller fagrolle": "Position or professional role"' in i18n_text
         assert '"Privat i FieldSeal": "Private in FieldSeal"' in i18n_text
+        assert 'localStorage.getItem(STORAGE_KEY) : "en"' in i18n_text
+        assert '"Tekniker": "Field professional"' in i18n_text
+        assert '"Oppdragsgiver": "Contractor"' in i18n_text
+        assert '"Kontrollør": "Reviewer / AHJ"' in i18n_text
+        assert '"AFA / faglig ansvarlig": "Responsible person"' in i18n_text
+        assert '"Roller i organisasjonen": "Roles in the organisation"' in i18n_text
         assert '"Dokumentforpliktelsen er bekreftet på Midnight. Rapportinnhold og personopplysninger forblir private i FieldSeal.": "The document commitment is confirmed on Midnight. Report content and personal data remain private in FieldSeal."' in i18n_text
         users = {
             "provider": ("usr_provider", "provider@example.test", "Oppdragsgiver"),
@@ -116,7 +122,7 @@ def main() -> None:
         assert "/static/app.js?v=39" in application_text
         assert "/static/app.css?v=32" in application_text
         assert application_text.index('id="settingsButton"') < application_text.index('id="syncState"') < application_text.index('class="logout-link"')
-        assert "/static/i18n.js?v=22" in application_text
+        assert "/static/i18n.js?v=23" in application_text
         assert 'id="documentSortFilter"' in application_text
         assert "documentation-demo-link" not in application_text
         assert "Utstedte pakker forblir private" not in application_text
@@ -301,7 +307,7 @@ def main() -> None:
         assert join_link_created.status_code == 201, join_link_created.get_data(as_text=True)
         join_link = join_link_created.get_json()["join_link"]
         assert join_link["qr_data_url"].startswith("data:image/svg+xml;base64,")
-        join_token: <REDACTED>
+        join_token = join_link["url"].rstrip("/").rsplit("/", 1)[-1]
         joiner = client_for("joiner")
         join_confirmation = joiner.get(f"/join/{join_token}")
         assert join_confirmation.status_code == 200
@@ -389,6 +395,32 @@ def main() -> None:
 
         worker_bootstrap = worker.get("/api/bootstrap")
         assert worker_bootstrap.status_code == 200
+        policy_response = provider.get("/api/policy")
+        assert policy_response.status_code == 200
+        policy_payload = policy_response.get_json()
+        assert policy_payload["id"] == "us_electrical_communications_planning"
+        assert policy_payload["version"] == "0.2"
+        policy_text = Path("policy/electro_ekom.v0.1.json").read_text(encoding="utf-8")
+        assert "Occupational Safety and Health Administration" in policy_text
+        assert "authority having jurisdiction" in policy_text.lower()
+        assert "Arbeidstilsynet" not in policy_text
+        assert "lovdata.no" not in policy_text
+        assert "Direktoratet for samfunnssikkerhet" not in policy_text
+        from seed_demo_team import seed_demo_team
+        seeded_names = seed_demo_team(organization_id)
+        assert seeded_names == [
+            "Maya Chen (synthetic)",
+            "Luis Ortega (synthetic)",
+            "Priya Shah (synthetic)",
+            "Dana Whitaker (synthetic)",
+        ]
+        seeded_members = provider.get(f"/api/organizations/{organization_id}/members").get_json()["members"]
+        assert {item["email"] for item in seeded_members} >= {
+            "maya.chen@demo.fieldseal.invalid",
+            "luis.ortega@demo.fieldseal.invalid",
+            "priya.shah@demo.fieldseal.invalid",
+            "dana.whitaker@demo.fieldseal.invalid",
+        }
         assert organization_id in {item["organization_id"] for item in worker_bootstrap.get_json()["memberships"]}
         detail = worker.get(f"/api/assignments/{assignment_id}")
         assert detail.status_code == 200
@@ -491,7 +523,7 @@ def main() -> None:
 
         planning = {
             "work_description": "Separate electro and ekom work packages with a shared route interface.",
-            "building_type": "naering",
+            "building_type": "commercial",
             "construction_site": "yes",
             "energized_proximity": "unknown",
             "responsibility_check": "Registered and authorized organizations must be confirmed.",
@@ -509,6 +541,21 @@ def main() -> None:
         assert saved.status_code == 200, saved.get_data(as_text=True)
         consideration_ids = {item["id"] for item in saved.get_json()["considerations"]}
         assert {"electrical_enterprise", "ekom_authorization", "mixed_scope_boundary", "construction_site_coordination", "electrical_work_safety"}.issubset(consideration_ids)
+        with esense.db() as connection:
+            assignment_row = connection.execute("SELECT * FROM assignments WHERE id = ?", (assignment_id,)).fetchone()
+        residential_ids = {
+            item["id"]
+            for item in esense.considerations_for(assignment_row, {**planning, "building_type": "residential"})
+        }
+        legacy_residential_ids = {
+            item["id"]
+            for item in esense.considerations_for(assignment_row, {**planning, "building_type": "bolig"})
+        }
+        assert "five_safe" in residential_ids
+        assert "five_safe" in legacy_residential_ids
+        commercial_considerations = esense.considerations_for(assignment_row, planning)
+        assert all("Arbeidstilsynet" not in item["publisher"] for item in commercial_considerations)
+        assert any(item["publisher"] == "Occupational Safety and Health Administration" for item in commercial_considerations)
 
         provider_detail = provider.get(f"/api/assignments/{assignment_id}")
         assert provider_detail.status_code == 200
@@ -735,9 +782,9 @@ def main() -> None:
         service_worker = public_client.get("/sw.js")
         assert service_worker.status_code == 200
         service_worker_text = service_worker.get_data(as_text=True)
-        assert 'const CACHE_NAME = "esense-documentation-v41"' in service_worker_text
+        assert 'const CACHE_NAME = "esense-documentation-v42"' in service_worker_text
         for asset_url in (
-            "/static/i18n.js?v=22",
+            "/static/i18n.js?v=23",
             "/static/app.js?v=39",
             "/static/midnight-demo.locales.js?v=3",
             "/static/midnight-demo.en.js?v=4",

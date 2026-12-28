@@ -3,7 +3,7 @@
   const supported = new Set(["no", "en"]);
   const sourceText = new WeakMap();
   const sourceAttributes = new WeakMap();
-  let language = supported.has(localStorage.getItem(STORAGE_KEY)) ? localStorage.getItem(STORAGE_KEY) : "no";
+  let language = supported.has(localStorage.getItem(STORAGE_KEY)) ? localStorage.getItem(STORAGE_KEY) : "en";
   let observer;
   let scheduled = false;
 
@@ -47,6 +47,7 @@
     "Medlemmer i organisasjonen": "Organisation members",
     "Inviter personer, se roller og følg opp deres oppdrag og dokumentasjon.": "Invite people, review roles and follow their assignments and documentation.",
     "medlemmer": "members",
+    "Roller i organisasjonen": "Roles in the organisation",
     "Roller bestemmer hvilke organisatoriske funksjoner personen kan bruke.": "Roles determine which organisational functions the person can use.",
     "Administrer personer": "Manage people",
     "Stilling eller fagrolle": "Position or professional role",
@@ -76,17 +77,17 @@
     "Kundenavn": "Customer name",
     "Adresse eller anlegg": "Address or site",
     "Velg person": "Select person",
-    "Arbeidslag og AFA": "Work team and AFA",
-    "Flere teknikere kan registrere dokumentasjon. Én av dem må være AFA.": "Several technicians can add documentation. Exactly one of them must be the AFA.",
+    "Arbeidslag og AFA": "Work team and responsible person",
+    "Flere teknikere kan registrere dokumentasjon. Én av dem må være AFA.": "Several field professionals can add documentation. Exactly one of them must be the responsible person.",
     "Arbeidslag": "Work team",
-    "AFA / faglig ansvarlig": "AFA / professional responsibility",
-    "AFA må være en del av arbeidslaget.": "The AFA must be part of the work team.",
+    "AFA / faglig ansvarlig": "Responsible person",
+    "AFA må være en del av arbeidslaget.": "The responsible person must be part of the work team.",
     "Administrer": "Manage",
     "Lagre arbeidslag": "Save team",
-    "Velg AFA": "Select AFA",
-    "Ingen teknikere i arbeidslaget": "No technicians on the work team",
-    "Ingen aktive teknikere i organisasjonen.": "There are no active technicians in the organisation.",
-    "Velg én AFA fra arbeidslaget.": "Select one AFA from the work team.",
+    "Velg AFA": "Select responsible person",
+    "Ingen teknikere i arbeidslaget": "No field professionals on the work team",
+    "Ingen aktive teknikere i organisasjonen.": "There are no active field professionals in the organization.",
+    "Velg én AFA fra arbeidslaget.": "Select one responsible person from the work team.",
     "Arbeidslaget er oppdatert.": "The work team has been updated.",
     "Ikke tildelt – tilgjengelig for arbeidstakere": "Unassigned – available to workers",
     "Et ledig oppdrag kan tas av en arbeidstaker eller tildeles av en leder senere. Tidspunktet registreres automatisk.": "An available assignment can be claimed by a worker or assigned by a manager later. The time is recorded automatically.",
@@ -361,7 +362,7 @@
     "Tilgangen kobles automatisk når personen logger inn med denne e-postadressen.": "Access is linked automatically when the person signs in with this email address.",
     "E-post": "Email",
     "Arbeidstaker": "Worker",
-    "Oppdragsgiver": "Task provider",
+    "Oppdragsgiver": "Contractor",
     "Vurderer": "Reviewer",
     "Legg til": "Add",
     "Definer oppdraget": "Define the assignment",
@@ -828,7 +829,7 @@
     "Inviter til organisasjonen": "Invite to the organisation",
     "Lag én tidsbegrenset lenke som kan deles direkte eller skannes.": "Create one time-limited link that can be shared directly or scanned.",
     "Ny person blir medlem uten arbeidsroller": "A new person joins without work roles",
-    "En administrator velger senere om personen er leder, tekniker, oppdragsgiver eller kontrollør. Medlemskap gir ikke tilgang til kundedata eller rapporter.": "An administrator later decides whether the person is a manager, technician, task provider or reviewer. Membership does not grant access to customer data or reports.",
+    "En administrator velger senere om personen er leder, tekniker, oppdragsgiver eller kontrollør. Medlemskap gir ikke tilgang til kundedata eller rapporter.": "An administrator later decides whether the person is a manager, field professional, contractor or reviewer / AHJ. Membership does not grant access to customer data or reports.",
     "Invitasjonslenke": "Invitation link",
     "Kopier lenke": "Copy link",
     "Trekk tilbake": "Revoke",
@@ -838,9 +839,9 @@
     "Rollene styrer hvilke arbeidsfunksjoner personen kan bruke. Rapporttilgang deles separat.": "Roles control which work functions the person can use. Report access is shared separately.",
     "Organisasjonsroller": "Organisation roles",
     "Leder": "Manager",
-    "Tekniker": "Technician",
-    "Oppdragsgiver": "Task provider",
-    "Kontrollør": "Reviewer",
+    "Tekniker": "Field professional",
+    "Oppdragsgiver": "Contractor",
+    "Kontrollør": "Reviewer / AHJ",
     "Organisasjon, personer og tilgang": "Organisation, people and access",
     "Ledige og tildelte oppdrag": "Available and assigned work",
     "Opprette og følge opp oppdrag": "Create and follow up assignments",
@@ -976,7 +977,7 @@
   window.esenseI18n = {
     t: translateExact,
     language: () => language,
-    locale: () => language === "en" ? "en-GB" : "nb-NO",
+    locale: () => language === "en" ? "en-US" : "nb-NO",
     setLanguage,
     translateTree,
   };
